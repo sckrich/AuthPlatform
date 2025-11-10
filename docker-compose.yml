@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  web:
+    build: ./AuthContextService
+    container_name: django-auth
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - DATABASE_ENGINE=django.db.backends.postgresql
+      - DATABASE_NAME=AuthService
+      - DATABASE_USERNAME=postgres
+      - DATABASE_PASSWORD=postgres
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+    volumes:
+      - ./AuthContextService:/app
+    env_file:
+      - .env
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  db:
+    image: postgres:17
+    container_name: postgres-db
+    environment:
+      - POSTGRES_DB=AuthService
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+
+
+volumes:
+  postgres_data:
+  pgadmin_data:
