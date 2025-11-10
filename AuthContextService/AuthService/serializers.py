@@ -58,17 +58,14 @@ class UserCreateSerializer(serializers.ModelSerializer):
         ]
     
     def validate(self, attrs):
-        # Проверяем, что пароли совпадают
         if attrs['password'] != attrs['re_password']:
             raise serializers.ValidationError({"password": "Password fields didn't match."})
         return attrs
     
     def create(self, validated_data):
-        # Убираем подтверждение пароля
         validated_data.pop('re_password')
         password = validated_data.pop('password')
         
-        # Создаем пользователя
         user = User(**validated_data)
         user.set_password(password)
         user.save()
